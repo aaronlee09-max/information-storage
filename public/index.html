@@ -1,0 +1,24 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Information Storage</title>
+<style>*{box-sizing:border-box}body{margin:0;color:#183d38;background:#f4f5eb;font:16px/1.55 Inter,system-ui,sans-serif}header{padding:22px 6vw;border-bottom:1px solid #cdd4c9;font-weight:750}main{max-width:740px;margin:12vh auto;padding:0 20px}h1{font-size:clamp(38px,8vw,66px);line-height:1.08;letter-spacing:-.07em}form,section{padding:clamp(18px,4vw,32px);background:white;border:1px solid #cdd4c9;border-radius:18px}label,h2{display:block;font-size:18px;font-weight:680;margin:0 0 10px}input,button{font:inherit;border-radius:9px;padding:14px}input{width:100%;border:1px solid #869c91}button{background:#165f4e;color:white;border:0;cursor:pointer;margin-top:12px}button:disabled{opacity:.6}a{color:#165f4e;overflow-wrap:anywhere}section{margin-top:16px}small{display:block;margin-top:10px}</style>
+<header>링크 단축</header><main><h1>Information Storage</h1><form><label for="url">원본 URL</label><input id="url" type="url" required placeholder="https://example.com/long-address" autocomplete="url"><button id="submit">짧은 링크 만들기</button></form><p role="status" id="status"></p><section id="result" hidden><h2>단축 링크</h2><a id="short"></a><br><button id="copy">주소 복사</button></section></main>
+<script>
+const service='https://information-storage.fontory.workers.dev';
+const code=new URLSearchParams(location.search).get('s');
+if(code && /^[a-f0-9]{10}$/.test(code)) location.replace(service+'/'+code);
+const byId=id=>document.getElementById(id);
+document.querySelector('form').onsubmit=async event=>{
+ event.preventDefault();
+ byId('submit').disabled=true;byId('status').textContent='생성 중…';byId('result').hidden=true;
+ try{
+  const response=await fetch(service+'/api/links',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({url:byId('url').value})});
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||'잠시 후 다시 시도하세요.');
+  const link=new URL('?s='+data.path.slice(1),location.href).href;
+  byId('short').textContent=link;byId('short').href=link;byId('result').hidden=false;byId('status').textContent='단축 링크가 생성됐어요.';
+ }catch(error){byId('status').textContent=error.message}finally{byId('submit').disabled=false}
+};
+byId('copy').onclick=async()=>{
+ try{await navigator.clipboard.writeText(byId('short').href);byId('status').textContent='주소를 복사했어요.'}
+ catch{byId('status').textContent='단축 링크를 길게 눌러 복사하세요.'}
+};
+</script></html>
