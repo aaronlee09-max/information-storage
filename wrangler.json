@@ -1,0 +1,21 @@
+{
+  "name": "information-storage",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-09-01",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "LINKS",
+        "class_name": "LinkStore"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "LinkStore"
+      ]
+    }
+  ]
+}
